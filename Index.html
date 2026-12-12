@@ -1,1 +1,256 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Universal Melody DNA — Живое пианино и Книга отпечатков</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      margin: 0;
+      padding: 16px;
+      line-height: 1.55;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .container { max-width: 760px; width: 100%; }
+    h1 { font-size: 1.55rem; text-align: center; color: #38bdf8; margin: 8px 0 4px; }
+    .subtitle { text-align: center; color: #94a3b8; font-size: 0.92rem; margin: 0 0 18px; }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+    }
+    .card h2 { margin: 0 0 10px 0; font-size: 1.15rem; color: #f1f5f9; }
+    .card h3 { margin: 14px 0 6px 0; font-size: 1rem; color: #7dd3fc; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    button {
+      background: #0284c7;
+      color: #ffffff;
+      border: none;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.15s;
+    }
+    button:active, button:hover { background: #0369a1; }
+    button.stop { background: #dc2626; }
+    button.stop:hover { background: #b91c1c; }
+    .status {
+      margin-top: 14px;
+      padding: 10px 12px;
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9rem;
+      color: #38bdf8;
+      min-height: 24px;
+    }
+    .piano-wrap {
+      overflow-x: auto;
+      padding: 14px 6px;
+      background: #020617;
+      border-radius: 14px;
+      margin-top: 14px;
+      border: 1px solid #1e293b;
+    }
+    .piano {
+      display: flex;
+      justify-content: center;
+      min-width: 560px;
+      user-select: none;
+      touch-action: manipulation;
+    }
+    .key {
+      width: 44px;
+      height: 150px;
+      background: #f8fafc;
+      border: 1px solid #94a3b8;
+      border-radius: 0 0 7px 7px;
+      margin: 0 1px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 10px;
+      color: #334155;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .key.active { background: #38bdf8; color: #0f172a; transform: translateY(2px); }
+    .key.black {
+      width: 30px;
+      height: 94px;
+      background: #1e293b;
+      color: #f8fafc;
+      margin-left: -16px;
+      margin-right: -16px;
+      z-index: 2;
+      border-color: #020617;
+    }
+    .key.black.active { background: #0284c7; color: #fff; }
+    .code-box {
+      background: #0f172a;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      overflow-x: auto;
+      margin: 8px 0;
+      border-left: 3px solid #38bdf8;
+    }
+    ul { padding-left: 20px; margin: 8px 0; color: #cbd5e1; }
+    li { margin-bottom: 6px; }
+    .badge {
+      display: inline-block;
+      background: #0c4a6e;
+      color: #7dd3fc;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎹 Universal Melody DNA</h1>
+    <p class="subtitle">Книга музыкальных отпечатков • Авторская запись живого дыхания мелодии</p>
 
+    <div class="card">
+      <span class="badge">Интерактивный плеер и фортепиано</span>
+      <h2>Джон Уильямс — «Тема из Списка Шиндлера» (Соль минор)</h2>
+      <div class="btn-row">
+        <button onclick="playPart(1)">▶ Часть 1 (Главная тема)</button>
+        <button onclick="playPart(2)">▶ Часть 1Б (Середина и кульминация)</button>
+        <button onclick="playPart(3)">▶ Играть всё целиком</button>
+        <button class="stop" onclick="stopPlay()">■ Стоп</button>
+      </div>
+      <div class="status" id="status">Нажмите кнопку выше или коснитесь клавиш фортепиано</div>
+
+      <div class="piano-wrap">
+        <div class="piano" id="piano"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="badge">Манифест метода для людей и ИИ</span>
+      <h2>Как научить ИИ понимать живую музыку: Метод «Генетического кода»</h2>
+      <p>Когда человек играет на фортепиано душой, музыка рождается не из механического нажатия клавиш, а из <strong>движения мелодии вверх и вниз (контура)</strong> и <strong>живого ритма (длительности звука и пауз-вздохов)</strong>.</p>
+      <ul>
+        <li><strong>Латинская нотация:</strong> точная фиксация нажатых клавиш фортепиано.</li>
+        <li><strong>Математика шагов (интервалы):</strong> расстояние в полутонах между соседними нотами — не меняется в любой тональности и на любом инструменте.</li>
+        <li><strong>Контур «походки»:</strong> движение вверх (<code>U</code>), вниз (<code>D</code>) или на месте (<code>S</code>).</li>
+        <li><strong>Живой ритм и дыхание:</strong> длительность каждой ноты и воздушные паузы между фразами.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Карточка № 1. Главная тема (Начало)</h2>
+      <p><strong>Ноты:</strong> Ре4 → Ре5 → Соль4 → Ре5 → Соль4 → Ми♭5 → Ре5 → Си♭4 → Ре4 → Си♭4 → До4 → Си♭4 → До5 → Ре5</p>
+      <div class="code-box">
+        <strong>Латиница:</strong> D4 D5 G4 D5 G4 Eb5 D5 Bb4 D4 Bb4 C4 Bb4 C5 D5<br>
+        <strong>Генетический код (шаги):</strong> +12, -7, +7, -7, +8, -1, -4, -8, +8, -10, +10, +2, +2<br>
+        <strong>Контур:</strong> * U D U D U D D D U D U U U
+      </div>
+
+      <h3>Карточка № 1Б. Середина и полная кульминация (с живым ритмом)</h3>
+      <p><strong>Ноты:</strong> Ре5 → До5 → Ми♭5 → Ре5 → Ля4 → Си♭4 → До5 → Си♭4 → До5 → Ля4 → Соль4 → Фа♯4 → Ля4 → Соль4 → Ре5 → До5 → Фа5 → Ми♭5 → Ля4 → Си♭4 → До5 → До4 → Ре4 → Ми♭4 → Ми♭4 → Фа4 → Соль4 → Ля4 → Си♭4 → До♯5</p>
+      <div class="code-box">
+        <strong>Генетический код (шаги):</strong> -2, +3, -1, -5, +1, +2, -2, +2, -3, -2, -1, +3, -2, +7, -2, +5, -2, -6, +1, +2, -12, +2, +1, 0, +2, +2, +2, +1, +3<br>
+        <strong>Живой ритм и паузы:</strong> D5(0.20+0.25) → C5(0.20+0.45) → Eb5(0.20+0.85) → D5(0.20+0.65) → A4(0.20+0.90) → Bb4(0.20+0.45) → C5(0.20) → Bb4(0.20+0.40) → C5(0.20+0.45) → A4(0.20+1.50) → G4(0.20+0.25) → F#4(0.20+0.40) → A4(0.20+0.65) → G4(0.20) → D5(0.20+0.45) → C5(0.20+0.90) → F5(0.20+1.05) → Eb5(0.20+1.25) → A4(0.20+1.50) → Bb4(0.20+0.55) → C5(0.20) → C4(0.20+0.25) → D4(0.20+0.45) → Eb4(0.20+0.85) → Eb4(0.20+0.55) → F4(0.20+0.40) → G4(0.20+0.85) → A4(0.20+0.45) → Bb4(0.20+0.65) → C#5(0.20)
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const notesFreq = {
+      "C4": 261.63, "C#4": 277.18, "D4": 293.66, "Eb4": 311.13, "E4": 329.63,
+      "F4": 349.23, "F#4": 369.99, "G4": 392.00, "Ab4": 415.30, "A4": 440.00,
+      "Bb4": 466.16, "B4": 493.88, "C5": 523.25, "C#5": 554.37, "D5": 587.33,
+      "Eb5": 622.25, "E5": 659.25, "F5": 698.46, "F#5": 739.99, "G5": 783.99
+    };
+
+    const keysList = [
+      { n: "C4", l: "До4", b: false }, { n: "C#4", l: "До#", b: true },
+      { n: "D4", l: "Ре4", b: false }, { n: "Eb4", l: "Ми♭", b: true },
+      { n: "E4", l: "Ми4", b: false }, { n: "F4", l: "Фа4", b: false },
+      { n: "F#4", l: "Фа#", b: true }, { n: "G4", l: "Соль4", b: false },
+      { n: "Ab4", l: "Ля♭", b: true }, { n: "A4", l: "Ля4", b: false },
+      { n: "Bb4", l: "Си♭", b: true }, { n: "B4", l: "Си4", b: false },
+      { n: "C5", l: "До5", b: false }, { n: "C#5", l: "До#", b: true },
+      { n: "D5", l: "Ре5", b: false }, { n: "Eb5", l: "Ми♭", b: true },
+      { n: "E5", l: "Ми5", b: false }, { n: "F5", l: "Фа5", b: false }
+    ];
+
+    const part1 = [
+      ["D4", 0.55], ["D5", 0.65], ["G4", 0.5], ["D5", 0.5], ["G4", 0.5],
+      ["Eb5", 0.7], ["D5", 0.55], ["Bb4", 0.65], ["D4", 0.55], ["Bb4", 0.65],
+      ["C4", 0.55], ["Bb4", 0.55], ["C5", 0.55], ["D5", 0.9]
+    ];
+
+    const part2 = [
+      ["D5", 0.45], ["C5", 0.65], ["Eb5", 1.05], ["D5", 0.85], ["A4", 1.1],
+      ["Bb4", 0.65], ["C5", 0.35], ["Bb4", 0.6], ["C5", 0.65], ["A4", 1.6],
+      ["G4", 0.45], ["F#4", 0.6], ["A4", 0.85], ["G4", 0.45], ["D5", 0.65],
+      ["C5", 1.1], ["F5", 1.25], ["Eb5", 1.45], ["A4", 1.6], ["Bb4", 0.75],
+      ["C5", 0.45], ["C4", 0.45], ["D4", 0.65], ["Eb4", 1.05], ["Eb4", 0.75],
+      ["F4", 0.6], ["G4", 1.05], ["A4", 0.65], ["Bb4", 0.85], ["C#5", 1.1]
+    ];
+
+    let audioCtx = null;
+    let timers = [];
+
+    function unlockAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(note, dur = 0.6) {
+      unlockAudio();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(notesFreq[note], now);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.35, now + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.05);
+
+      const el = document.getElementById("key-" + note);
+      if (el) {
+        el.classList.add("active");
+        setTimeout(() => el.classList.remove("active"), Math.min(dur * 800, 450));
+      }
+      document.getElementById("status").textContent = "Звучит нота: " + note;
+    }
+
+    function stopPlay() {
+      timers.forEach(t => clearTimeout(t));
+      timers = [];
+      document.getElementById("status").textContent = "Воспроизведение остановлено";
+    }
+
+    
