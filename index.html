@@ -252,5 +252,28 @@
       timers = [];
       document.getElementById("status").textContent = "Воспроизведение остановлено";
     }
+function playPart(mode) {
+  unlockAudio();
+  stopPlay();
+  const seq = mode === 1 ? part1 : mode === 2 ? part2 : [...part1, ...part2];
+  let delay = 0;
+  seq.forEach(([note, dur]) => {
+    timers.push(setTimeout(() => playTone(note, dur), delay * 1000));
+    delay += dur;
+  });
+  timers.push(setTimeout(() => {
+    document.getElementById("status").textContent = "Готово!";
+  }, delay * 1000));
+}
 
+const piano = document.getElementById("piano");
+keysList.forEach(k => {
+  const div = document.createElement("div");
+  div.className = "key" + (k.b ? " black" : "");
+  div.id = "key-" + k.n;
+  div.textContent = k.l;
+  div.onpointerdown = (e) => { e.preventDefault(); playTone(k.n, 0.65); };
+  piano.appendChild(div);
+});
+      
     
